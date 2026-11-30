@@ -145,3 +145,7 @@ A card comes with a standard limit, so you can issue and spend without setting o
 curl "https://sandboxapi.fincra.com/issuing/cards?limit=10&status=active&search=7725" \
   -H "api-key: $FINCRA_API_KEY"
 ```
+
+<br />
+
+Next: [Fund and reveal card]().
