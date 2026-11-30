@@ -148,4 +148,4 @@ curl "https://sandboxapi.fincra.com/issuing/cards?limit=10&status=active&search=
 
 <br />
 
-Next: [Fund and reveal card]().
+Next: [Fund and reveal card](<doc: card-issuing-fund-and-reveal>).
