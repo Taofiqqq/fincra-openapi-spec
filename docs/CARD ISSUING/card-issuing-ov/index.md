@@ -142,4 +142,4 @@ Fincra enables card issuing for each merchant one at a time, and sets the scheme
   Tell your account manager before you issue your first card. Fincra turns the product on for each merchant one at a time.
 </Callout>
 
-Next: [Transactions, programs and errors](doc:-programs-errors).
+Next: [Cardholders.](doc:card-issuing-cardholders)
