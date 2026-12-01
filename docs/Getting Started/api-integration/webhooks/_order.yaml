@@ -8,3 +8,4 @@
 - virtual-account-webhook
 - virtual-card-webhook
 - agency-banking-webhook
+- draft-virtual-account-webhook
