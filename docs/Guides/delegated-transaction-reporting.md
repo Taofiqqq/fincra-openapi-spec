@@ -20,6 +20,13 @@ This API lets your business read the collections and payouts of another business
 
 Returns one entry for each business you have access to. Use `businessId` from this list as the `business` filter when you fetch transactions.
 
+```bash
+curl --request GET \
+  --url https://api.fincra.com/wallets/delegated-transactions/businesses \
+  --header 'accept: application/json' \
+  --header 'api-key: <YOUR_SECRET_KEY>'
+```
+
 ```json
 {
   "success": true,
@@ -68,6 +75,13 @@ Returns collections and payouts, oldest first. Choose one of two modes on the fi
 | `cursor`       | No                                  | `nextCursor` from the previous response. Send it alone to get the next page                            |
 
 ### Example: a date range
+
+```bash
+curl --request GET \
+  --url 'https://api.fincra.com/wallets/delegated-transactions?business=64f0c2a1b7e4d9a3c5f81e20&dateFrom=2026-12-07&dateTo=2026-12-31&perPage=100' \
+  --header 'accept: application/json' \
+  --header 'api-key: <YOUR_SECRET_KEY>'
+```
 
 ```json
 {
@@ -154,6 +168,12 @@ The `status` filter and the `settlementStatus` field describe the same three sta
 
 Each response carries `hasMore` and `nextCursor`. While `hasMore` is `true`, call again with only the cursor:
 
+```bash
+curl --request GET \
+  --url 'https://api.fincra.com/wallets/delegated-transactions?cursor=<nextCursor>' \
+  --header 'api-key: <YOUR_SECRET_KEY>'
+```
+
 The cursor remembers your filters and page size. Sending different filters with it returns `422`. In a date range, `nextCursor` is `null` on the last page and every record appears exactly once.
 
 ## Polling for changes
@@ -165,6 +185,12 @@ Polling returns records created or changed since your last call: a new transacti
 3. While `hasMore` is `true`, call again with `cursor` straight away.
 4. When `hasMore` is `false`, store `nextCursor`. In polling it is always returned, even with an empty list: it is your bookmark.
 5. On your next interval, call with that `cursor` in place of `updatedSince`.
+
+```bash
+curl --request GET \
+  --url 'https://api.fincra.com/wallets/delegated-transactions?updatedSince=2026-12-08T09:00:00Z' \
+  --header 'api-key: <YOUR_SECRET_KEY>'
+```
 
 Good to know:
 
