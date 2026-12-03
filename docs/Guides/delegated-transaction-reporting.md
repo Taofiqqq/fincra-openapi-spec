@@ -20,7 +20,21 @@ This API lets your business read the collections and payouts of another business
 
 Returns one entry for each business you have access to. Use `businessId` from this list as the `business` filter when you fetch transactions.
 
-<br />
+```json
+{
+  "success": true,
+  "message": "Delegated businesses fetched successfully",
+  "data": [
+    {
+      "businessId": "64f0c2a1b7e4d9a3c5f81e20",
+      "businessName": "Acme Exchange Limited",
+      "currency": "GHS",
+      "eventTypes": ["COLLECTION", "PAYOUT"],
+      "startDate": "2026-12-07T00:00:00.000Z"
+    }
+  ]
+}
+```
 
 | Field          | Meaning                                                     |
 | -------------- | ----------------------------------------------------------- |
@@ -55,7 +69,54 @@ Returns collections and payouts, oldest first. Choose one of two modes on the fi
 
 ### Example: a date range
 
-<br />
+```json
+{
+  "success": true,
+  "message": "Delegated transactions fetched successfully",
+  "data": {
+    "results": [
+      {
+        "businessId": "64f0c2a1b7e4d9a3c5f81e20",
+        "businessName": "Acme Exchange Limited",
+        "eventType": "PAYOUT",
+        "transactionId": "U4ERN1NBOVXZ",
+        "executionTimestamp": "2026-12-08T10:12:37Z",
+        "referenceId": "eff77dd096d34e70",
+        "purpose": "Withdrawal",
+        "netAmount": "100.00",
+        "netAmountCurrency": "GHS",
+        "exchangeRate": null,
+        "reportingCurrency": "GHS",
+        "fee": { "asset": "GHS", "amount": "2.00" },
+        "fundingSource": { "name": "Fincra", "type": "OTHER" },
+        "settlementStatus": "completed",
+        "settlementTimestamp": "2026-12-08T10:14:35Z",
+        "settlementReference": "eff77dd096d34e70"
+      },
+      {
+        "businessId": "64f0c2a1b7e4d9a3c5f81e20",
+        "businessName": "Acme Exchange Limited",
+        "eventType": "COLLECTION",
+        "transactionId": "c622387b-5bb6-4477-a600-9edaf3517286",
+        "executionTimestamp": "2026-12-09T12:01:54Z",
+        "referenceId": "fcr-mm-9fd08689407d3c009afcb",
+        "purpose": null,
+        "netAmount": "5.50",
+        "netAmountCurrency": "GHS",
+        "exchangeRate": null,
+        "reportingCurrency": "GHS",
+        "fee": { "asset": "GHS", "amount": "4.50" },
+        "fundingSource": { "name": "MTN", "type": "MOBILE_MONEY" },
+        "settlementStatus": "completed",
+        "settlementTimestamp": "2026-12-09T12:15:10Z",
+        "settlementReference": "fcr-mm-9fd08689407d3c009afcb"
+      }
+    ],
+    "nextCursor": "b3BhcXVlIGN1cnNvciB2YWx1ZQ",
+    "hasMore": true
+  }
+}
+```
 
 ### Response fields
 
@@ -115,6 +176,14 @@ Good to know:
 
 Errors use Fincra's standard shape:
 
+```json
+{
+  "success": false,
+  "error": "You do not have access to this resource",
+  "errorType": "OPERATION_FORBIDDEN"
+}
+```
+
 | HTTP status              | When                                                                                                                                                                                    | What to do                                                 |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `403`                    | Your business has no delegated access, or the API key is not valid                                                                                                                      | Check the key. If it is right, ask Fincra to enable access |
@@ -122,9 +191,3 @@ Errors use Fincra's standard shape:
 | `404` Currency not found | `currency` is outside your access                                                                                                                                                       | Leave it out, or use the currency from the businesses list |
 | `422`                    | A parameter is missing, unknown or out of range: no `dateFrom` or `updatedSince`, a window over 31 days, an `updatedSince` older than 24 hours, or a cursor sent with different filters | Read the `error` message and correct the request           |
 | `429`                    | More than 60 requests in a minute                                                                                                                                                       | Wait a minute and retry                                    |
-
-Sample:
-
-```json
-{ "success": true }
-```
