@@ -122,3 +122,9 @@ Errors use Fincra's standard shape:
 | `404` Currency not found | `currency` is outside your access                                                                                                                                                       | Leave it out, or use the currency from the businesses list |
 | `422`                    | A parameter is missing, unknown or out of range: no `dateFrom` or `updatedSince`, a window over 31 days, an `updatedSince` older than 24 hours, or a cursor sent with different filters | Read the `error` message and correct the request           |
 | `429`                    | More than 60 requests in a minute                                                                                                                                                       | Wait a minute and retry                                    |
+
+Sample:
+
+```json
+{ "success": true }
+```
