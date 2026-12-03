@@ -1,5 +1,8 @@
 ---
 title: Delegated Transaction Reporting
+excerpt: >-
+  Read the collections and payouts of a business that has given your business
+  access.
 deprecated: false
 hidden: true
 metadata:
