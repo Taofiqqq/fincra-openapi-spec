@@ -22,6 +22,14 @@ Returns one entry for each business you have access to. Use `businessId` from th
 
 <br />
 
+| Field          | Meaning                                                     |
+| -------------- | ----------------------------------------------------------- |
+| `businessId`   | ID of the business you may read                             |
+| `businessName` | Its registered name                                         |
+| `currency`     | The only currency you may read for this business            |
+| `eventTypes`   | `COLLECTION`, `PAYOUT` or both                              |
+| `startDate`    | Earliest record you may read. `null` means the full history |
+
 ## 2. Fetch transactions
 
 `GET /wallets/delegated-transactions`
@@ -33,17 +41,53 @@ Returns collections and payouts, oldest first. Choose one of two modes on the fi
 
 ### Query parameters
 
+| Parameter      | Required                            | Description                                                                                            |
+| -------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `dateFrom`     | One of `dateFrom` or `updatedSince` | ISO 8601 date or timestamp (UTC). Start of the window, by creation time                                |
+| `dateTo`       | No                                  | ISO 8601 date or timestamp (UTC). End of the window. Defaults to now. A bare date covers the whole day |
+| `updatedSince` | One of `dateFrom` or `updatedSince` | ISO 8601 timestamp (UTC), at most 24 hours old. Returns records created or changed since then          |
+| `business`     | No                                  | A `businessId` from the businesses list. Left out: every business you may read                         |
+| `currency`     | No                                  | Three-letter code, for example `GHS`. Left out: the currency of your access                            |
+| `eventType`    | No                                  | `COLLECTION` or `PAYOUT`. Left out: both                                                               |
+| `status`       | No                                  | `successful`, `pending` or `failed`                                                                    |
+| `perPage`      | No                                  | Records per page. Default 100, maximum 500                                                             |
+| `cursor`       | No                                  | `nextCursor` from the previous response. Send it alone to get the next page                            |
+
 ### Example: a date range
 
 <br />
 
 ### Response fields
 
+| Field                            | Description                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `businessId`, `businessName`     | The business the record belongs to                                                                      |
+| `eventType`                      | `COLLECTION` (money received) or `PAYOUT` (money sent)                                                  |
+| `transactionId`                  | The business's own reference for the transaction                                                        |
+| `referenceId`                    | Fincra's reference. Unique per record; use it as your key                                               |
+| `executionTimestamp`             | When the transaction was created, UTC                                                                   |
+| `purpose`                        | Payout description. `null` on collections                                                               |
+| `netAmount`, `netAmountCurrency` | Amount received after fees, as a decimal string, and its currency                                       |
+| `exchangeRate`                   | Rate applied when a payout was funded from another currency. `null` when no conversion took place       |
+| `reportingCurrency`              | The currency of your access                                                                             |
+| `fee.amount`, `fee.asset`        | Fee charged, as a decimal string, and its currency                                                      |
+| `fundingSource.name`             | Collections: the payer's network or bank, for example `MTN`, `Telecel`, `AirtelTigo`. Payouts: `Fincra` |
+| `fundingSource.type`             | `MOBILE_MONEY`, `BANK` or `OTHER`                                                                       |
+| `settlementStatus`               | `completed`, `pending` or `failed`                                                                      |
+| `settlementTimestamp`            | When it settled, UTC. `null` unless `completed`                                                         |
+| `settlementReference`            | Same value as `referenceId`                                                                             |
+
 No payer or beneficiary details are returned.
 
 ### Status values
 
 The `status` filter and the `settlementStatus` field describe the same three states with one difference in wording:
+
+| `status` filter | `settlementStatus` in the response |
+| --------------- | ---------------------------------- |
+| `successful`    | `completed`                        |
+| `pending`       | `pending`                          |
+| `failed`        | `failed`                           |
 
 ## Paging
 
@@ -70,3 +114,11 @@ Good to know:
 ## Errors
 
 Errors use Fincra's standard shape:
+
+| HTTP status              | When                                                                                                                                                                                    | What to do                                                 |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `403`                    | Your business has no delegated access, or the API key is not valid                                                                                                                      | Check the key. If it is right, ask Fincra to enable access |
+| `404` Business not found | `business` is not one you may read                                                                                                                                                      | Use a `businessId` from the businesses list                |
+| `404` Currency not found | `currency` is outside your access                                                                                                                                                       | Leave it out, or use the currency from the businesses list |
+| `422`                    | A parameter is missing, unknown or out of range: no `dateFrom` or `updatedSince`, a window over 31 days, an `updatedSince` older than 24 hours, or a cursor sent with different filters | Read the `error` message and correct the request           |
+| `429`                    | More than 60 requests in a minute                                                                                                                                                       | Wait a minute and retry                                    |
