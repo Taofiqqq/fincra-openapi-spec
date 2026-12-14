@@ -12,7 +12,13 @@ next:
 ---
 This guide provides instructions for integrating **static GHS (Ghana Cedi) Virtual Accounts** via API. Merchants can create **permanent virtual accounts** to receive GHS payments from customers. Funds do not sit in the virtual account directly — the VA acts as a collection reference mapped to the merchant’s **GHS wallet**.
 
-All that is needed is for the request to be made by calling the [create virtual account endpoint](/reference/create-local-currency-virtual-account)
+To create an account, send a request to this endpoint:
+
+**POST**
+
+```
+{{base_url}}/profile/virtual-accounts/requests
+```
 
 ***
 
@@ -37,9 +43,11 @@ All that is needed is for the request to be made by calling the [create virtual 
 
 ## 🏦 Supported Bank
 
-| Bank Name            | GHIPSS Code | Notes                       |
-| -------------------- | ----------- | --------------------------- |
-| **First Bank&#x20;** | `200100`    | Default issuing institution |
+| Bank Name                        | Notes                       |
+| -------------------------------- | --------------------------- |
+| **United Bank for Africa (UBA)** | Default issuing institution |
+
+New GHS virtual accounts are issued by UBA. The issuing bank is returned in `accountInformation.bankName`.
 
 ### Note:&#x20;
 
@@ -59,10 +67,11 @@ The request should include merchant name, email and business ID. Once the review
 | -------------------------- | -------- | ------ | ------------------------------------------------------- |
 | `currency`                 | Yes      | string | Must be `"GHS"`                                         |
 | `accountType`              | Yes      | string | Must be `"individual"`                                  |
-| `KYCInformation.firstName` | Yes      | string | Customer’s first name                                   |
-| `KYCInformation.lastName`  | Yes      | string | Customer’s last name                                    |
-| `KYCInformation.email`     | Yes      | string | Customer’s email                                        |
-| `phoneNumber`              | No       | string | Business phone in international format (e.g. `+233...`) |
+| `KYCInformation.firstName` | Yes      | string | Customer’s first name. Plain letters only (no accents or special characters). |
+| `KYCInformation.lastName`  | Yes      | string | Customer’s last name. Plain letters only. |
+| `KYCInformation.email`     | Yes      | string | Customer’s email |
+| `KYCInformation.ghanaCardNumber` | No | string | Customer’s Ghana Card number, e.g. `GHA-123456789-0`. See **Ghana Card** below. |
+| `phoneNumber`              | No       | string | A Ghana phone number in international format (e.g. `+233201234567`). Numbers from other countries are rejected. |
 | `merchantReference`        | No       | string | Unique reference on your system                         |
 
 ### 📁 Corporate Virtual Account
@@ -71,10 +80,23 @@ The request should include merchant name, email and business ID. Once the review
 | ----------------------------- | -------- | ------ | -------------------------------------- |
 | `currency`                    | Yes      | string | Must be `"GHS"`                        |
 | `accountType`                 | Yes      | string | Must be `"corporate"`                  |
-| `KYCInformation.businessName` | Yes      | string | Merchant’s business name               |
-| `KYCInformation.email`        | Yes      | string | Business email                         |
-| `phoneNumber`                 | No       | string | Business phone in international format |
+| `KYCInformation.businessName` | Yes      | string | Merchant’s business name. Plain letters only. |
+| `KYCInformation.email`        | Yes      | string | Business email |
+| `KYCInformation.ghanaCardNumber` | No | string | Ghana Card number of the business’s representative, e.g. `GHA-123456789-0`. |
+| `KYCInformation.ghanaCardName` | No | string | The name on that Ghana Card. Send it whenever you send `ghanaCardNumber`. |
+| `phoneNumber`                 | No       | string | A Ghana phone number in international format (e.g. `+233201234567`). |
 | `merchantReference`           | No       | string | Unique reference on your system        |
+
+### 🪪 Ghana Card
+
+`ghanaCardNumber` is optional.
+
+- **Left out:** the account is issued without a card check.
+- **Sent:** we verify the card and compare the name on it with the account name. For individual accounts we use `firstName` and `lastName`. For corporate accounts we use `ghanaCardName`, or the name on your Fincra account if `ghanaCardName` is left out.
+
+Cards issued to non-citizens start with the holder’s own three-letter country code instead of `GHA`.
+
+If the names do not match, the request fails with `Ghana Card doesn't match the provided name`. A number in the wrong format fails with `ghanaCardNumber must be a valid Ghana Card number, e.g GHA-123456789-0`.
 
 ***
 
@@ -102,9 +124,10 @@ The request should include merchant name, email and business ID. Once the review
   "accountType": "individual",
   "currency": "GHS",
   "KYCInformation": {
-    "firstName": "Hi",
-    "lastName": "Corporation",
-    "email": "textme@gmail.com"
+    "firstName": "Ama",
+    "lastName": "Mensah",
+    "email": "ama.mensah@example.com",
+    "ghanaCardNumber": "GHA-123456789-0"
   },
   "merchantReference": "merchant-6d78f9j00",
   "phoneNumber": "+233209876543"
@@ -132,7 +155,7 @@ The request should include merchant name, email and business ID. Once the review
       "accountNumber": "7003000100286",
       "accountName": "Oma's Empire",
       "reference": "2bd48a28-0199-4de8-bac0-ae998efaad9e",
-      "bankName": "First Bank"
+      "bankName": "UNITED BANK FOR AFRICA"
     },
     "_id": "6865acbe26869a007121d7f5b",
     "business": "64493f61864cdb7aab9bb4576",
