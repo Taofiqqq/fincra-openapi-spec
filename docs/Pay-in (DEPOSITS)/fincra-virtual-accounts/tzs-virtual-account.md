@@ -12,18 +12,24 @@ next:
 ---
 This guide provides instructions for integrating **static TZS Virtual Accounts** via API. Merchants can create **permanent virtual accounts** to receive TZS payments from customers.
 
-Endpoint: (Allows merchants to create permanent virtual accounts denominated in TZS)
+To create an account, send a request to this endpoint:
 
-```coffeescript POST
+```shell POST
 {{base_url}}/profile/virtual-accounts/requests
 ```
-```coffeescript cURL
+```shell cURL
 curl --location 'https://api.fincra.com/profile/virtual-accounts/requests' \
 --header 'api-key: <Your API secret key>' \
 --header 'Accept: application/json' \
 --header 'Content-Type: application/json' \
-```
-```
+--data '{
+  "accountType": "individual",
+  "currency": "TZS",
+  "KYCInformation": {
+    "firstName": "Neema",
+    "lastName": "Mwakyusa"
+  }
+}'
 ```
 
 These Virtual Accounts can receive TZS payments from customers, which are automatically reflected in the merchant’s TZS wallet.
@@ -45,12 +51,11 @@ These Virtual Accounts can receive TZS payments from customers, which are automa
 
 ## 🏦 Supported Bank
 
-| Bank Name     | Bank Code | Notes |
-| ------------- | --------- | ----- |
-| Ecobank       | ECOCTZTZ  |       |
-| Mwanga Hakika | MWCBTZTZ  |       |
+| Bank Name          | SWIFT Code | Notes                       |
+| ------------------ | ---------- | --------------------------- |
+| Mwanga Hakika Bank | MWCBTZTZ   | Default issuing institution |
 
-Note: The account will automatically be issued. As additional bank options become available, the API specification will be updated.
+New TZS virtual accounts are issued by Mwanga Hakika Bank. The issuing bank is returned in `accountInformation.bankName`. As additional bank options become available, this page will be updated.
 
 <br />
 
@@ -61,11 +66,10 @@ Note: The account will automatically be issued. As additional bank options becom
 | TIPS         | N/A                              | Instant         |
 | TISS         | 5pm (Subject to initiating bank) | Same day        |
 | Mobile Money | N/A                              | Instant         |
-|              |                                  |                 |
 
 ## Fields for Virtual Account Creation (Corporate & Individual)
 
-To create a virtual account, you'll need to pass information such as currency, accountType, KYCInformation, etc. Please find below the request parameters for both corporate and individual accounts.
+To create a virtual account, you'll need to pass information such as currency, accountType and KYCInformation. Please find below the request parameters for both corporate and individual accounts.
 
 ### 📁 Individual Virtual Account
 
@@ -73,10 +77,9 @@ To create a virtual account, you'll need to pass information such as currency, a
 | -------------------------- | -------- | ------ | ------------------------------------------------------- |
 | `currency`                 | Yes      | string | Must be `"TZS"`                                         |
 | `accountType`              | Yes      | string | Must be `"individual"`                                  |
-| `KYCInformation.firstName` | Yes      | string | Customer’s first name                                   |
-| `KYCInformation.lastName`  | Yes      | string | Customer’s last name                                    |
+| `KYCInformation.firstName` | Yes      | string | Customer’s first name. Plain letters only (no accents or special characters). |
+| `KYCInformation.lastName`  | Yes      | string | Customer’s last name. Plain letters only.               |
 | `KYCInformation.email`     | No       | string | Customer’s email                                        |
-| `phoneNumber`              | No       | string | Business phone in international format (e.g. `+255...`) |
 | `merchantReference`        | No       | string | Unique reference on your system                         |
 
 ### 📁 Corporate Virtual Account
@@ -85,173 +88,142 @@ To create a virtual account, you'll need to pass information such as currency, a
 | ----------------------------- | -------- | ------ | -------------------------------------- |
 | `currency`                    | Yes      | string | Must be `"TZS"`                        |
 | `accountType`                 | Yes      | string | Must be `"corporate"`                  |
-| `KYCInformation.businessName` | Yes      | string | Merchant’s business name               |
+| `KYCInformation.businessName` | Yes      | string | Merchant’s business name. Plain letters only. |
 | `KYCInformation.email`        | No       | string | Business email                         |
-| `phoneNumber`                 | No       | string | Business phone in international format |
 | `merchantReference`           | No       | string | Unique reference on your system        |
+
+> 🚧 Do not send `phoneNumber`
+>
+> `phoneNumber` is not accepted for TZS virtual accounts. A request that includes it will be rejected.
 
 <br />
 
-Request a Virtual Account
+## Request a Virtual Account
 
-Sample Request payload (Corporate)
+### Sample Request Payloads
 
 ```json Individual
 {
-  "accountType": "individual"
-   "currency": "TZS",
-    "KYCInformation": {
-        "firstName": "Testoma",
-        "lastName": "TZS"
-    },
+  "accountType": "individual",
+  "currency": "TZS",
+  "KYCInformation": {
+    "firstName": "Neema",
+    "lastName": "Mwakyusa"
+  }
 }
 ```
 ```json With Reference
 {
   "accountType": "individual",
-   "currency": "TZS",
-    "KYCInformation": {
-        "firstName": "Testoma",
-        "lastName": "TZS"
-    },
-		"merchantReference": "004546763" //Not Mandatory
+  "currency": "TZS",
+  "KYCInformation": {
+    "firstName": "Neema",
+    "lastName": "Mwakyusa"
+  },
+  "merchantReference": "004546763"
 }
 ```
 ```json Corporate
 {
-    "accountType": "corporate",
-    "currency": "TZS",
-    "KYCInformation": { 
-      "businessName": "OmaTZS"
-    },
+  "accountType": "corporate",
+  "currency": "TZS",
+  "KYCInformation": {
+    "businessName": "Dar Traders Limited",
+    "email": "finance@dartraders.co.tz"
+  }
 }
 ```
 
-If successful, you will receive a JSON snippet with the details of the newly created virtual account
+If successful, you will receive a JSON response with the details of the newly created virtual account.
 
 ### Sample Response
 
 ```json Response
 {
-    "success": true,
-    "message": "A TZS virtual account has been created for you", // we use this communicate info with you 
-    "data": {
-        "status": "approved",
-        "isActive": true,
-        "accountNumber": "7*******8",
-        "alternateAccountNumbers": [],
-        "merchantReference": "merchant-6d78fFj0djhj45678dkkjj0djd0",
-        "KYCInformation": {
-            "businessName": "OmaTZS"
-        },
-        "accountInformation": {
-            "accountNumber": "0*****8***8",
-            "accountName": "OmaTZS",
-            "bankName": "Eco BANK"
-            "bankCode": "",
-            "reference": ""
-        },
-        "verifiedKYCData": null,
-        "note": null,
-        "accountOpeningFee": 0,
-        "pendingAdditionalInfoCount": 0,
-        "isPermanent": true,
-        "expiresAt": null,
-        "isCheckoutVa": false,
-        "isBankTransferVa": false,
-        "isSuspended": false,
-        "isPoolAccount": false,
-        "reason": null,
-        "monthlyVolume": null,
-        "entityName": null,
-        "paymentFlowDescription": null,
-        "attachments": [],
-        "meansOfId": [],
-        "bankStatement": [],
-        "utilityBill": [],
-        "virtualAccountType": "main",
-        "riskRating": null,
-        "checklist": null,
-        "riskScreening": null,
-        "channelKycUpdateStatus": null,
-        "channelKycUpdateResponse": null,
-        "metadata": null,
-      "sourceOfFunds": [],
-      "leaseAgreement": [],
-        "beneficialOwnershipCertificate": [],
-        "articleOfIncorporation": [],
-        "incorporationDocuments": [],
-        "_id": "6892038f********f0012f403e9",
-        "business": "64fef*******3e******83",
-        "currency": "TZS",
-        "accountType": "corporate",
-        "entityType": "main_account",
-        "currencyType": "fiat",
-        "createdAt": "2025-08-05T13:13:51.728Z",
-        "updatedAt": "2025-08-05T13:13:51.728Z"
-    }
+  "success": true,
+  "message": "A TZS virtual account has been created for you",
+  "data": {
+    "status": "approved",
+    "isActive": true,
+    "accountNumber": "2150090000289",
+    "merchantReference": "004546763",
+    "KYCInformation": {
+      "businessName": "Dar Traders Limited"
+    },
+    "accountInformation": {
+      "accountNumber": "2150090000289",
+      "accountName": "Dar Traders Limited",
+      "bankName": "MWANGA HAKIKA BANK"
+    },
+    "isPermanent": true,
+    "expiresAt": null,
+    "virtualAccountType": "main",
+    "_id": "6892038f2a1b4c0012f403e9",
+    "business": "64fefa1382a85f3eca573e83",
+    "currency": "TZS",
+    "accountType": "corporate",
+    "entityType": "main_account",
+    "currencyType": "fiat",
+    "createdAt": "2026-12-09T08:33:51.728Z",
+    "updatedAt": "2026-12-09T08:33:51.728Z"
+  }
 }
-
-
-
-
 ```
 
-Important Notes:\
-\_id : This is the unique Identifier for the virtual account that was just created (accountId)\
-business : This is your business ID.
+**Notes:**
 
-### Receive and validate webhook notification
+- `_id`: Unique virtual account ID (accountId).
+- `business`: Your Business ID.
 
-Listen for webhook events. We will send a notification to your webhook URL that indicates the status of the virtual account creation.
+### Receive and validate webhook notifications
+
+Listen for webhook events. We send a notification to your webhook URL when the virtual account is created, and for every collection it receives.
 
 <br />
 
-## Sample Webhook
+## Sample Webhooks
 
-Account Creation
+### Account Creation
 
 ```json Response
 {
-"event":"virtualaccount.approved",
-"data":{
-"id":"68a5a7345*****011dd634568",
-"business":"64f**8******f3eca573e83",
-"isSubAccount":false,
-"currency":"TZS",
-"currencyType":"fiat",
-"status":"approved",
-"accountType":"corporate",
-"accountInformation":{
-"accountNumber":"0027**1**31",
-"accountName":"Testoma Account",
-"bankName":"Eco BANK",
-"bankCode":""
-},
-"accountOpeningFee":0,
-"isPermanent":true,
-"virtualAccountType":"additional",
-"createdAt":"2025-08-20T10:48:30.566Z",
-"updatedAt":"2025-08-20T10:48:30.566Z"
+  "event": "virtualaccount.approved",
+  "data": {
+    "id": "68a5a7345b2c1d0011dd6345",
+    "business": "64fefa1382a85f3eca573e83",
+    "isSubAccount": false,
+    "currency": "TZS",
+    "currencyType": "fiat",
+    "status": "approved",
+    "accountType": "corporate",
+    "accountInformation": {
+      "accountNumber": "2150090000289",
+      "accountName": "Dar Traders Limited",
+      "bankName": "MWANGA HAKIKA BANK"
+    },
+    "accountOpeningFee": 0,
+    "isPermanent": true,
+    "virtualAccountType": "main",
+    "createdAt": "2026-12-09T08:33:51.728Z",
+    "updatedAt": "2026-12-09T08:33:51.728Z"
+  }
 }
-
 ```
 
-Collection Successful
+### Collection Successful
 
 ```json Response
-
 {
   "event": "collection.successful",
   "data": {
-    "business": "6***********3",
-    "virtualAccount": "6******8*****4",
+    "business": "64fefa1382a85f3eca573e83",
+    "virtualAccount": "6892038f2a1b4c0012f403e9",
     "virtualAccountType": "main",
     "sessionId": "I34500",
     "senderAccountName": "Sender Name",
-    "senderAccountNumber": "110*******63",
+    "senderAccountNumber": "1100000000063",
     "senderBankDetails": {
-      "bankName": "Eco BANK",
+      "bankName": "CRDB BANK",
       "bankCode": null,
       "swiftCode": null,
       "bic": null
@@ -269,14 +241,19 @@ Collection Successful
     "initiatedAt": "2025-07-02T21:56:02.945Z",
     "createdAt": "2025-07-02T21:56:02.999Z",
     "updatedAt": "2025-07-02T21:56:02.999Z",
-    "reference": "48173-2ff9-4ref-85b4-2e5ed4429e3",
+    "reference": "48173e2f-2ff9-4a3f-85b4-2e5ed4429e3a",
     "merchantReference": "2456552"
   }
 }
-
 ```
 
-[Validate Webhooks](https://docs.fincra.com/docs/validating-webhook)
+**Notes:**
+
+- `virtualAccount`: The ID of the receiving virtual account (the `_id` returned when you created it), not the account number.
+- `senderBankDetails`: The paying customer’s bank, passed through as their bank sends it.
+- `amountReceived`: `sourceAmount` minus `fee`.
+
+📖 **[How to validate webhooks →](https://docs.fincra.com/docs/validating-webhook)**
 
 ### 📂 Retrieving the details of a virtual bank account
 
